@@ -75,6 +75,9 @@ jobs:
           pattern: part-*
           merge-multiple: true
 
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: Join parts into one voiceover
         run: |
           python3 - <<'PY'
