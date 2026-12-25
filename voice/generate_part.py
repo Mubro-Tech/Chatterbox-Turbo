@@ -53,5 +53,8 @@ for j, c in enumerate(chunks):
     if j < len(chunks) - 1:
         parts.append(sil)
 y = torch.cat(parts, dim=1)
-wavfile.write(f'part-{part:02d}.wav', model.sr, y.squeeze(0).numpy())
+# Write 16-bit PCM (not float): Python's wave module in the join job
+# cannot read IEEE-float WAV (wave.Error: unknown format: 3).
+pcm = (y.squeeze(0).clamp(-1, 1).numpy() * 32767).astype('int16')
+wavfile.write(f'part-{part:02d}.wav', model.sr, pcm)
 print('WROTE', f'part-{part:02d}.wav', round(y.shape[-1] / model.sr, 2), 's')
